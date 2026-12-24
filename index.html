@@ -64,7 +64,8 @@ apiKey: "AIzaSyBOUFphtrJLVdcjmdOdTNQpVwQYqjGpwEM",
 
   console.log("AD Firebase connected successfully");
 
-async function loadPublicContent() {
+  const publicContent = document.getElementById("ad-content-list");
+  async function loadPublicContent() {
   try {
     publicContent.textContent = "Connecting to AD database...";
 
