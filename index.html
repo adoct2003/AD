@@ -42,7 +42,11 @@ footer{padding:24px 8%;border-top:1px solid #ffffff25;color:#c3d0bd;font:12px Ar
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
   import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-  import { getFirestore } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+  import {
+  getFirestore,
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: apiKey: "AIzaSyBOUFphtrJLVdcjmdOdTNQpQvYqjGpwEM",
