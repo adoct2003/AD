@@ -3,161 +3,222 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AD | Admin Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AD | Super Admin</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;display:grid;place-items:center;
- background:linear-gradient(135deg,#071b20,#123b37,#071b20);
- font-family:Arial,sans-serif;color:white;padding:20px
-}
-.card{
- width:100%;max-width:390px;background:#ffffff12;
- border:1px solid #ffffff30;border-radius:22px;
- padding:30px;box-shadow:0 15px 50px #0006;
- text-align:center
-}
-.logo{font-size:42px;font-weight:800;letter-spacing:5px}
-.subtitle{color:#c4d5d0;margin:10px 0 25px}
-input{
- width:100%;padding:14px;margin:8px 0;border:1px solid #ffffff40;
- border-radius:10px;background:#ffffff12;color:white;font-size:16px
-}
-input::placeholder{color:#c5d0cc}
-button{
- width:100%;padding:14px;margin-top:12px;border:0;
- border-radius:10px;background:#b8e6c5;color:#09251c;
- font-weight:bold;font-size:15px
-}
-.google{background:white;color:#222}
-#message{color:#ffe4a6;min-height:35px;font-size:14px;margin-top:15px}
+body{margin:0;background:#101114;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#19191d;border-bottom:1px solid #b99b50}
+header h2{color:#dfc16e;margin:0}
+main{max-width:900px;margin:auto;padding:20px}
+.card{background:#1c1c21;padding:20px;border:1px solid #39332a;border-radius:14px;margin-bottom:18px}
+h2,h3{color:#e0c16c}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#29292f;color:white;border:1px solid #555;border-radius:8px}
+button{padding:12px 16px;border:0;border-radius:8px;background:#d5b45d;color:#171717;font-weight:bold;margin:5px 3px;cursor:pointer}
+.google{background:#fff;color:#222}
+.logout{background:#a94444;color:white}
+.content-item{padding:14px;background:#29292f;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+.content-item button{background:#a94444;color:white}
+small{color:#bbb}
 #dashboard{display:none}
+#message{color:#e3c978;margin:12px 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+
+<header>
+<h2>AD | SUPER ADMIN</h2>
+<small>Private Website Management</small>
+</header>
+
+<main>
+<section id="login" class="card">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button id="emailLogin">Login with Email</button>
+<button id="googleLogin" class="google">Continue with Google</button>
+<div id="message"></div>
+</section>
+
+<section id="dashboard">
 <div class="card">
- <div class="logo">AD</div>
- <div class="subtitle">Private Administration Portal</div>
-
- <section id="login">
-  <input id="email" type="email" placeholder="Admin email" autocomplete="username">
-  <input id="password" type="password" placeholder="Password" autocomplete="current-password">
-  <button id="emailLogin">Login with Email</button>
-  <button id="googleLogin" class="google">Continue with Google</button>
- </section>
-
- <section id="dashboard">
-  <h2>Welcome, Super Admin</h2>
-  <p>You are signed in to the AD admin portal.</p>
-  <button id="logout">Logout</button>
- </section>
-
- <div id="message"></div>
+<h2>Welcome, Super Admin</h2>
+<p>Your AD admin dashboard is ready.</p>
+<button id="logout" class="logout">Logout</button>
 </div>
 
+<div class="card">
+<h3>Website Content Management</h3>
+<input id="contentTitle" placeholder="Content title">
+<textarea id="contentBody" rows="4" placeholder="Write website content"></textarea>
+<button id="addContent">Save Content</button>
+<div id="status"></div>
+</div>
 
+<div class="card">
+<h3>Saved Website Content</h3>
+<div id="contentList">Loading...</div>
+</div>
+</section>
+</main>
 
 <script type="module">
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  GoogleAuthProvider,
-  signInWithPopup,
-  onAuthStateChanged,
-  signOut,
-  sendEmailVerification
+ getAuth,
+ signInWithEmailAndPassword,
+ GoogleAuthProvider,
+ signInWithPopup,
+ onAuthStateChanged,
+ signOut
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
+import {
+ getFirestore,
+ collection,
+ addDoc,
+ getDocs,
+ deleteDoc,
+ doc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
 const firebaseConfig = {
-  apiKey: "AIzaSyBOUFphtrJLVdcjmdOdTNQpVwQYqjGpwEM",
-  authDomain: "ad-website-9aaf5.firebaseapp.com",
-  projectId: "ad-website-9aaf5",
-  storageBucket: "ad-website-9aaf5.firebasestorage.app",
-  messagingSenderId: "1152229457",
-  appId: "1:1152229457:web:3716c2574a8f0b67241870",
-  measurementId: "G-4E8HRGE90X"
+ apiKey: "AIzaSyBOUFphtrJLVdcjmdOdTNQpVwQYqjGpwEM",
+ authDomain: "ad-website-9aaf5.firebaseapp.com",
+ projectId: "ad-website-9aaf5",
+ storageBucket: "ad-website-9aaf5.firebasestorage.app",
+ messagingSenderId: "1152229457",
+ appId: "1:1152229457:web:3716c2574a8f0b67241870",
+ measurementId: "G-4E8HRGE90X"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-
+const db = getFirestore(app);
 const adminEmail = "ad.oct.2003@gmail.com";
+
 const login = document.getElementById("login");
 const dashboard = document.getElementById("dashboard");
 const message = document.getElementById("message");
-
-function showMessage(text) {
-  message.textContent = text;
-}
-
-async function checkUser(user) {
-  if (!user) return;
-
-  if (user.email?.toLowerCase() !== adminEmail) {
-    showMessage("Access denied: Not the Super Admin account.");
-    await signOut(auth);
-    return;
-  }
-
-  if (!user.emailVerified) {
-    showMessage("Please verify your email. Verification email sent.");
-    await sendEmailVerification(user);
-    await signOut(auth);
-    return;
-  }
-
-  login.style.display = "none";
-  dashboard.style.display = "block";
-  showMessage("Super Admin authenticated.");
-}
-
-onAuthStateChanged(auth, async (user) => {
-  if (user) {
-    try {
-      await checkUser(user);
-    } catch (error) {
-      showMessage(error.message);
-    }
-  } else {
-    login.style.display = "block";
-    dashboard.style.display = "none";
-  }
-});
+const status = document.getElementById("status");
+const contentList = document.getElementById("contentList");
 
 document.getElementById("emailLogin").onclick = async () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if (!email || !password) {
-    showMessage("Enter your email and password.");
-    return;
-  }
-
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    showMessage(error.message);
-  }
+ try {
+  await signInWithEmailAndPassword(
+   auth,
+   document.getElementById("email").value.trim(),
+   document.getElementById("password").value
+  );
+  message.textContent = "Checking account...";
+ } catch(e) {
+  message.textContent = e.message;
+ }
 };
 
 document.getElementById("googleLogin").onclick = async () => {
-  try {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    await signInWithPopup(auth, provider);
-  } catch (error) {
-    showMessage(error.code + ": " + error.message);
-  }
+ try {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({prompt:"select_account"});
+  await signInWithPopup(auth,provider);
+ } catch(e) {
+  message.textContent = e.code + ": " + e.message;
+ }
 };
 
-document.getElementById("logout").onclick = async () => {
+onAuthStateChanged(auth, async user => {
+ if (!user) {
+  login.style.display = "block";
+  dashboard.style.display = "none";
+  return;
+ }
+
+ if (
+  user.email?.toLowerCase() !== adminEmail ||
+  !user.emailVerified
+ ) {
+  message.textContent = "Access denied. Use the verified Super Admin account.";
   await signOut(auth);
-  showMessage("You have logged out.");
+  return;
+ }
+
+ login.style.display = "none";
+ dashboard.style.display = "block";
+ await loadContent();
+});
+
+document.getElementById("logout").onclick = () => signOut(auth);
+
+document.getElementById("addContent").onclick = async () => {
+ const title = document.getElementById("contentTitle").value.trim();
+ const body = document.getElementById("contentBody").value.trim();
+
+ if (!title || !body) {
+  status.textContent = "Enter both title and content.";
+  return;
+ }
+
+ try {
+  await addDoc(collection(db,"siteContent"), {
+   title,
+   body,
+   createdAt: serverTimestamp()
+  });
+  document.getElementById("contentTitle").value = "";
+  document.getElementById("contentBody").value = "";
+  status.textContent = "Content saved successfully!";
+  await loadContent();
+ } catch(e) {
+  status.textContent = e.message;
+ }
 };
+
+async function loadContent() {
+ contentList.textContent = "Loading...";
+
+ try {
+  const snapshot = await getDocs(collection(db,"siteContent"));
+  contentList.replaceChildren();
+
+  if (snapshot.empty) {
+   contentList.textContent = "No content saved yet.";
+   return;
+  }
+
+  snapshot.forEach(item => {
+   const data = item.data();
+   const box = document.createElement("div");
+   box.className = "content-item";
+
+   const heading = document.createElement("h3");
+   heading.textContent = data.title || "";
+   const paragraph = document.createElement("p");
+   paragraph.textContent = data.body || "";
+
+   const remove = document.createElement("button");
+   remove.textContent = "Delete";
+   remove.onclick = async () => {
+    if (!confirm("Delete this content?")) return;
+    try {
+     await deleteDoc(doc(db,"siteContent",item.id));
+     await loadContent();
+     status.textContent = "Content deleted.";
+    } catch(e) {
+     status.textContent = e.message;
+    }
+   };
+
+   box.append(heading,paragraph,remove);
+   contentList.append(box);
+  });
+ } catch(e) {
+  contentList.textContent = e.message;
+ }
+}
 </script>
 </body>
 </html>
