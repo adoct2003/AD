@@ -57,15 +57,16 @@ button{
 </div>
 
 
+
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
   getAuth,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
-  signInWithPopup(auth, provider);,
-  getRedirectResult,
+  signInWithPopup,
   onAuthStateChanged,
   signOut,
   sendEmailVerification
@@ -83,8 +84,8 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const adminEmail = "ad.oct.2003@gmail.com";
 
+const adminEmail = "ad.oct.2003@gmail.com";
 const login = document.getElementById("login");
 const dashboard = document.getElementById("dashboard");
 const message = document.getElementById("message");
@@ -96,15 +97,15 @@ function showMessage(text) {
 async function checkUser(user) {
   if (!user) return;
 
-  if (user.email !== adminEmail) {
-    showMessage("Access denied: Not the Super Admin.");
+  if (user.email?.toLowerCase() !== adminEmail) {
+    showMessage("Access denied: Not the Super Admin account.");
     await signOut(auth);
     return;
   }
 
   if (!user.emailVerified) {
+    showMessage("Please verify your email. Verification email sent.");
     await sendEmailVerification(user);
-    showMessage("Verify your email using the link sent to your inbox.");
     await signOut(auth);
     return;
   }
@@ -114,17 +115,29 @@ async function checkUser(user) {
   showMessage("Super Admin authenticated.");
 }
 
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    try {
+      await checkUser(user);
+    } catch (error) {
+      showMessage(error.message);
+    }
+  } else {
+    login.style.display = "block";
+    dashboard.style.display = "none";
+  }
+});
+
 document.getElementById("emailLogin").onclick = async () => {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
   if (!email || !password) {
-    showMessage("Enter email and password.");
+    showMessage("Enter your email and password.");
     return;
   }
 
   try {
-    showMessage("Signing in...");
     await signInWithEmailAndPassword(auth, email, password);
   } catch (error) {
     showMessage(error.message);
@@ -133,37 +146,17 @@ document.getElementById("emailLogin").onclick = async () => {
 
 document.getElementById("googleLogin").onclick = async () => {
   try {
-    showMessage("Opening Google sign-in...");
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
-    await signInWithRedirect(auth, provider);
+    await signInWithPopup(auth, provider);
   } catch (error) {
-    showMessage(error.message);
+    showMessage(error.code + ": " + error.message);
   }
 };
 
-onAuthStateChanged(auth, async (user) => {
-  if (user) {
-    await checkUser(user);
-  } else {
-    login.style.display = "block";
-    dashboard.style.display = "none";
-  }
-});
-
-try {
-  await getRedirectResult(auth);
-} catch (error) {
-  showMessage(error.message);
-}
-
 document.getElementById("logout").onclick = async () => {
-  try {
-    await signOut(auth);
-    showMessage("You have logged out.");
-  } catch (error) {
-    showMessage(error.message);
-  }
+  await signOut(auth);
+  showMessage("You have logged out.");
 };
 </script>
 </body>
