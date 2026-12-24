@@ -66,8 +66,13 @@ footer{padding:24px 8%;border-top:1px solid #ffffff25;color:#c3d0bd;font:12px Ar
 const publicContent = document.getElementById("ad-content-list");
 
 async function loadPublicContent() {
+  const publicContent = document.getElementById("ad-content-list");
+
   try {
+    publicContent.textContent = "Connecting to AD database...";
+
     const snapshot = await getDocs(collection(db, "siteContent"));
+
     publicContent.replaceChildren();
 
     if (snapshot.empty) {
@@ -77,6 +82,7 @@ async function loadPublicContent() {
 
     snapshot.forEach(item => {
       const data = item.data();
+
       const article = document.createElement("article");
       const heading = document.createElement("h3");
       const paragraph = document.createElement("p");
@@ -87,13 +93,11 @@ async function loadPublicContent() {
       article.append(heading, paragraph);
       publicContent.append(article);
     });
+
   } catch (error) {
-    publicContent.textContent = "Unable to load updates.";
-    console.error(error);
+    publicContent.textContent =
+      "Firebase error: " + error.code + " - " + error.message;
   }
 }
 
 loadPublicContent();
-
-  
-</script>
