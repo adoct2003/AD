@@ -60,10 +60,8 @@ button{
 import {initializeApp} from
  "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
-import {
- getAuth, signInWithEmailAndPassword, GoogleAuthProvider,
- signInWithRedirect, getRedirectResult, signOut,
- sendEmailVerification
+getAuth, signInWithEmailAndPassword, GoogleAuthProvider,
+signInWithRedirect, onAuthStateChanged, signOut,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -122,13 +120,14 @@ document.getElementById("emailLogin").onclick = async()=>{
   showMessage("Enter your email and password.");
   return;
  }
- try{
-  const result = await signInWithEmailAndPassword(auth,email,password);
-  await checkUser(result.user);
- }catch(error){
-  showMessage(error.message);
+ onAuthStateChanged(auth, async(user)=>{
+ if(user){
+  await checkUser(user);
+ }else{
+  login.style.display = "block";
+  dashboard.style.display = "none";
  }
-};
+});
 
 document.getElementById("googleLogin").onclick = async()=>{
  try{
