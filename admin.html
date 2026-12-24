@@ -57,12 +57,21 @@ button{
 </div>
 
 <script type="module">
-import {initializeApp} from
- "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
-getAuth, signInWithEmailAndPassword, GoogleAuthProvider,
-signInWithRedirect, onAuthStateChanged, signOut,
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithRedirect,
+  onAuthStateChanged,
+  signOut,
+  sendEmailVerification
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+ 
 
 const firebaseConfig = {
  apiKey: "AIzaSyBOUFphtrJLVdcjmdOdTNQpVwQYqjGpwEM",
